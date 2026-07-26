@@ -1,0 +1,77 @@
+{
+  "id": "9f1b5bb0-02b2-4cce-9336-47033756f3d7",
+  "canonicalName": "示例大学附属医院",
+  "institutionCode": null,
+  "registrationNumber": null,
+  "countryCode": "CN",
+  "region": {
+    "provinceCode": "110000",
+    "provinceName": "北京市",
+    "cityCode": "110100",
+    "cityName": "北京市",
+    "districtCode": "110108",
+    "districtName": "海淀区"
+  },
+  "grade": {
+    "level": "三级",
+    "class": "甲等",
+    "label": "三级甲等"
+  },
+  "status": "active",
+  "aliases": [
+    {
+      "name": "示例附院",
+      "type": "short_name"
+    }
+  ],
+  "campuses": [
+    {
+      "id": "2938cece-7074-487f-814c-55c40965b793",
+      "name": "主院区",
+      "isMain": true,
+      "region": {
+        "provinceCode": "110000",
+        "provinceName": "北京市",
+        "cityCode": "110100",
+        "cityName": "北京市",
+        "districtCode": "110108",
+        "districtName": "海淀区"
+      },
+      "address": "示例路 1 号",
+      "location": null,
+      "status": "active",
+      "extensions": {}
+    }
+  ],
+  "channels": [
+    {
+      "type": "official_website",
+      "label": "官方网站",
+      "value": "https://example.org",
+      "official": true,
+      "status": "verified"
+    }
+  ],
+  "extensions": {
+    "beds": 1200,
+    "internetHospital": true
+  },
+  "provenance": {
+    "reviewStatus": "pending",
+    "sources": [
+      {
+        "name": "完全合成示例",
+        "url": "https://github.com/OpenHospitalDatabase",
+        "collectedAt": "2026-07-26T00:00:00Z",
+        "dataAsOf": "2026-07-26",
+        "fields": [
+          "canonicalName",
+          "region"
+        ]
+      }
+    ]
+  },
+  "schemaVersion": "0.1.0",
+  "lastVerifiedAt": "2026-07-26T00:00:00Z",
+  "updatedAt": "2026-07-26T00:00:00Z"
+}

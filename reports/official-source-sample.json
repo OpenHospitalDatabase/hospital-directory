@@ -1,0 +1,13 @@
+{
+  "manifestVersion": "1.0.0",
+  "schemaVersion": "0.1.0",
+  "sourceFile": "2026 全国三甲医院清单-最终清洗版.xlsx",
+  "sourceSha256": "feb619df3bc2615b7e05a5e15e0ec60d217d3bf004aa3e070f1f237bfa7147b0",
+  "selection": "Canonical-name order from records with Beijing health authority field evidence and a registration number.",
+  "eligibleRecords": 43,
+  "sampleRecords": 30,
+  "allHaveRegistrationNumber": true,
+  "allHaveOfficialFieldEvidence": true,
+  "gradeExported": false,
+  "gradeNote": "Grade is not exported until per-record grade evidence is represented."
+}

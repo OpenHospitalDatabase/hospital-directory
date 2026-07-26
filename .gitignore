@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Runtime output
+*.log
+*.tmp
+*.bak
+*.pre-*
+
+# Data lifecycle: only explicitly reviewed releases enter version control.
+data/raw/**
+!data/raw/README.md
+data/working/**
+!data/working/README.md
+data/curated/**
+!data/curated/README.md
+
+# Historical collection artifacts are retained locally for traceability.
+archive/**
+!archive/README.md
+
+# Generated application output
+dist/
+build/
+coverage/
+.next/
+node_modules/

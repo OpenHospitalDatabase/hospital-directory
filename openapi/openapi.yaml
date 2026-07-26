@@ -1,0 +1,1237 @@
+openapi: 3.1.0
+info:
+  title: OHDB Hospital Directory API
+  version: 0.3.0
+  description: |
+    API-key authenticated read-only queries and administrator maintenance APIs
+    for the OpenHospitalDatabase hospital directory.
+servers:
+  - url: https://api.example.org/v1
+    description: Placeholder until the public domain is selected
+tags:
+  - name: Public hospitals
+    description: Service API Key authenticated queries backed by a published data release.
+  - name: Admin hospitals
+    description: Authenticated maintenance endpoints with evidence and audit requirements.
+  - name: Admin API keys
+    description: Manage credentials for the read-only service API.
+paths:
+  /hospitals:
+    get:
+      tags:
+        - Public hospitals
+      operationId: listHospitals
+      summary: List and search hospitals
+      security:
+        - ServiceApiKey: []
+      parameters:
+        - $ref: "#/components/parameters/Query"
+        - $ref: "#/components/parameters/ProvinceCode"
+        - $ref: "#/components/parameters/CityCode"
+        - $ref: "#/components/parameters/DistrictCode"
+        - $ref: "#/components/parameters/Grade"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: A page of hospitals
+          headers:
+            OHDB-Data-Version:
+              $ref: "#/components/headers/DataVersion"
+            OHDB-Schema-Version:
+              $ref: "#/components/headers/SchemaVersion"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HospitalPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /hospitals/{hospitalId}:
+    get:
+      tags:
+        - Public hospitals
+      operationId: getHospital
+      summary: Get a hospital and its campuses
+      security:
+        - ServiceApiKey: []
+      parameters:
+        - $ref: "#/components/parameters/HospitalId"
+      responses:
+        "200":
+          description: Hospital detail
+          headers:
+            OHDB-Data-Version:
+              $ref: "#/components/headers/DataVersion"
+            OHDB-Schema-Version:
+              $ref: "#/components/headers/SchemaVersion"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hospital"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /admin/api-keys:
+    get:
+      tags:
+        - Admin API keys
+      operationId: listServiceApiKeys
+      summary: List service API keys
+      description: Returns metadata only. Plaintext API keys are never listed.
+      security:
+        - AdminApiKey: []
+      responses:
+        "200":
+          description: Service API key metadata
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ServiceApiKey"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags:
+        - Admin API keys
+      operationId: createServiceApiKey
+      summary: Generate a service API key
+      description: The plaintext apiKey is returned once and is never persisted.
+      security:
+        - AdminApiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ServiceApiKeyCreate"
+      responses:
+        "201":
+          description: Service API key generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceApiKeyCreated"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+  /admin/api-keys/{apiKeyId}:
+    delete:
+      tags:
+        - Admin API keys
+      operationId: revokeServiceApiKey
+      summary: Revoke a service API key
+      security:
+        - AdminApiKey: []
+      parameters:
+        - $ref: "#/components/parameters/ApiKeyId"
+      responses:
+        "204":
+          description: Service API key revoked
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /admin/hospitals:
+    get:
+      tags:
+        - Admin hospitals
+      operationId: listAdminHospitals
+      summary: List hospital maintenance records
+      security:
+        - AdminApiKey: []
+      parameters:
+        - $ref: "#/components/parameters/Query"
+        - $ref: "#/components/parameters/ProvinceCode"
+        - $ref: "#/components/parameters/CityCode"
+        - $ref: "#/components/parameters/DistrictCode"
+        - $ref: "#/components/parameters/RegistrationNumber"
+        - $ref: "#/components/parameters/IncludeDeleted"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/Limit"
+      responses:
+        "200":
+          description: A page of hospital maintenance records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminHospitalPage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags:
+        - Admin hospitals
+      operationId: createHospital
+      summary: Create a hospital maintenance record
+      description: |
+        Creates a new canonical hospital and its initial evidence. The request
+        is idempotent for the same authenticated actor and Idempotency-Key.
+      security:
+        - AdminApiKey: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/ChangeReason"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HospitalCreate"
+      responses:
+        "201":
+          description: Hospital created
+          headers:
+            Location:
+              description: URL of the created maintenance record.
+              schema:
+                type: string
+                format: uri-reference
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminHospital"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+  /admin/hospitals/{hospitalId}:
+    get:
+      tags:
+        - Admin hospitals
+      operationId: getAdminHospital
+      summary: Get one hospital maintenance record
+      security:
+        - AdminApiKey: []
+      parameters:
+        - $ref: "#/components/parameters/HospitalId"
+      responses:
+        "200":
+          description: Hospital maintenance record
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminHospital"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      tags:
+        - Admin hospitals
+      operationId: updateHospital
+      summary: Update a hospital maintenance record
+      description: |
+        Replaces only the supplied fields. Arrays are replaced as complete
+        values. Provenance must identify evidence for every changed field.
+      security:
+        - AdminApiKey: []
+      parameters:
+        - $ref: "#/components/parameters/HospitalId"
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/ChangeReason"
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: "#/components/schemas/HospitalPatch"
+      responses:
+        "200":
+          description: Updated hospital maintenance record
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminHospital"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
+    delete:
+      tags:
+        - Admin hospitals
+      operationId: deleteHospital
+      summary: Soft-delete a hospital maintenance record
+      description: |
+        Marks the maintenance record as deleted while preserving canonical
+        data, evidence and the audit trail. It does not assert that the real
+        hospital has closed.
+      security:
+        - AdminApiKey: []
+      parameters:
+        - $ref: "#/components/parameters/HospitalId"
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/ChangeReason"
+      responses:
+        "204":
+          description: Hospital maintenance record soft-deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "412":
+          $ref: "#/components/responses/PreconditionFailed"
+        "428":
+          $ref: "#/components/responses/PreconditionRequired"
+components:
+  securitySchemes:
+    ServiceApiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: OHDB service API key
+      description: API key generated from the OHDB administration interface.
+    AdminApiKey:
+      type: apiKey
+      in: header
+      name: X-OHDB-Admin-Key
+      description: |
+        Initial internal authentication mechanism. Replace with organization
+        identity and scoped roles before exposing the admin API externally.
+  headers:
+    DataVersion:
+      description: Published data release used for the response.
+      schema:
+        type: string
+        example: 2026.08.0
+    SchemaVersion:
+      description: Hospital exchange schema version.
+      schema:
+        type: string
+        example: 0.1.0
+    ETag:
+      description: Strong entity tag derived from the maintenance record version.
+      schema:
+        type: string
+        example: '"hospital-42"'
+  parameters:
+    ApiKeyId:
+      name: apiKeyId
+      in: path
+      required: true
+      description: Service API key identifier.
+      schema:
+        type: string
+        format: uuid
+    HospitalId:
+      name: hospitalId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Query:
+      name: q
+      in: query
+      description: Keyword matched against canonical names and aliases.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+    ProvinceCode:
+      name: provinceCode
+      in: query
+      schema:
+        type: string
+    CityCode:
+      name: cityCode
+      in: query
+      schema:
+        type: string
+    DistrictCode:
+      name: districtCode
+      in: query
+      schema:
+        type: string
+    RegistrationNumber:
+      name: registrationNumber
+      in: query
+      schema:
+        type: string
+    IncludeDeleted:
+      name: includeDeleted
+      in: query
+      description: Include soft-deleted maintenance records.
+      schema:
+        type: boolean
+        default: false
+    Grade:
+      name: grade
+      in: query
+      schema:
+        type: string
+        example: 三级甲等
+    Cursor:
+      name: cursor
+      in: query
+      schema:
+        type: string
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: ETag returned by the latest admin GET, POST or PATCH.
+      schema:
+        type: string
+    ChangeReason:
+      name: X-Change-Reason
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 3
+        maxLength: 500
+  responses:
+    BadRequest:
+      description: Invalid query parameters
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unauthorized:
+      description: Missing or invalid admin authentication.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: Authenticated actor lacks permission for this operation.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: Hospital not found.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Conflict:
+      description: A unique identifier or another business invariant conflicts.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    PreconditionFailed:
+      description: If-Match does not match the current record version.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    PreconditionRequired:
+      description: If-Match is required for this mutation.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    UnprocessableEntity:
+      description: Request is structurally valid but fails domain validation.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Region:
+      type: object
+      additionalProperties: false
+      properties:
+        provinceCode:
+          type:
+            - string
+            - "null"
+        provinceName:
+          type:
+            - string
+            - "null"
+        cityCode:
+          type:
+            - string
+            - "null"
+        cityName:
+          type:
+            - string
+            - "null"
+        districtCode:
+          type:
+            - string
+            - "null"
+        districtName:
+          type:
+            - string
+            - "null"
+    Grade:
+      type: object
+      additionalProperties: false
+      properties:
+        level:
+          type:
+            - string
+            - "null"
+        class:
+          type:
+            - string
+            - "null"
+        label:
+          type:
+            - string
+            - "null"
+    Alias:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - type
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum:
+            - short_name
+            - former_name
+            - common_name
+            - english_name
+            - alias
+    Campus:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - isMain
+        - status
+        - extensions
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        isMain:
+          type: boolean
+        region:
+          $ref: "#/components/schemas/Region"
+        address:
+          type:
+            - string
+            - "null"
+        location:
+          oneOf:
+            - type: "null"
+            - type: object
+              additionalProperties: false
+              required:
+                - longitude
+                - latitude
+                - coordinateSystem
+              properties:
+                longitude:
+                  type: number
+                  minimum: -180
+                  maximum: 180
+                latitude:
+                  type: number
+                  minimum: -90
+                  maximum: 90
+                coordinateSystem:
+                  type: string
+                  enum:
+                    - WGS84
+                    - GCJ02
+                    - BD09
+                    - unknown
+        status:
+          type: string
+          enum:
+            - active
+            - renovating
+            - closed
+            - planned
+            - unknown
+        extensions:
+          type: object
+          additionalProperties: true
+    Channel:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - value
+        - official
+        - status
+      properties:
+        type:
+          type: string
+          enum:
+            - official_website
+            - phone
+            - email
+            - wechat
+            - mini_program
+            - app
+            - appointment
+            - internet_hospital
+            - other
+        label:
+          type:
+            - string
+            - "null"
+        value:
+          type: string
+        official:
+          type: boolean
+        status:
+          type: string
+          enum:
+            - verified
+            - suspected
+            - inactive
+            - unknown
+    HospitalSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - canonicalName
+        - countryCode
+        - status
+        - schemaVersion
+      properties:
+        id:
+          type: string
+          format: uuid
+        canonicalName:
+          type: string
+        institutionCode:
+          type:
+            - string
+            - "null"
+        registrationNumber:
+          type:
+            - string
+            - "null"
+        countryCode:
+          type: string
+          const: CN
+        region:
+          $ref: "#/components/schemas/Region"
+        grade:
+          $ref: "#/components/schemas/Grade"
+        status:
+          type: string
+          enum:
+            - active
+            - merged
+            - closed
+            - planned
+            - unknown
+        mainCampusAddress:
+          type:
+            - string
+            - "null"
+        schemaVersion:
+          type: string
+        lastVerifiedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    Hospital:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - canonicalName
+        - countryCode
+        - status
+        - schemaVersion
+        - aliases
+        - campuses
+        - channels
+        - extensions
+        - provenance
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        canonicalName:
+          type: string
+        institutionCode:
+          type:
+            - string
+            - "null"
+        registrationNumber:
+          type:
+            - string
+            - "null"
+        countryCode:
+          type: string
+          const: CN
+        region:
+          $ref: "#/components/schemas/Region"
+        grade:
+          $ref: "#/components/schemas/Grade"
+        status:
+          type: string
+          enum:
+            - active
+            - merged
+            - closed
+            - planned
+            - unknown
+        mainCampusAddress:
+          type:
+            - string
+            - "null"
+        schemaVersion:
+          type: string
+        lastVerifiedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        aliases:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alias"
+        campuses:
+          type: array
+          items:
+            $ref: "#/components/schemas/Campus"
+        channels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Channel"
+        extensions:
+          type: object
+          additionalProperties: true
+        provenance:
+          $ref: "#/components/schemas/Provenance"
+        updatedAt:
+          type: string
+          format: date-time
+    SourceEvidence:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - url
+        - fields
+      properties:
+        name:
+          type: string
+        url:
+          type: string
+          format: uri
+        collectedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        dataAsOf:
+          type:
+            - string
+            - "null"
+          format: date
+        fields:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+    Provenance:
+      type: object
+      additionalProperties: false
+      required:
+        - reviewStatus
+        - sources
+      properties:
+        reviewStatus:
+          type: string
+          enum:
+            - pending
+            - accepted
+            - rejected
+            - conflicted
+            - stale
+        sources:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/SourceEvidence"
+    HospitalPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HospitalSummary"
+        page:
+          type: object
+          additionalProperties: false
+          required:
+            - limit
+            - nextCursor
+          properties:
+            limit:
+              type: integer
+            nextCursor:
+              type:
+                - string
+                - "null"
+    CampusWrite:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - isMain
+        - status
+        - extensions
+      properties:
+        id:
+          type:
+            - string
+            - "null"
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+        isMain:
+          type: boolean
+        region:
+          $ref: "#/components/schemas/Region"
+        address:
+          type:
+            - string
+            - "null"
+        location:
+          oneOf:
+            - type: "null"
+            - type: object
+              additionalProperties: false
+              required:
+                - longitude
+                - latitude
+                - coordinateSystem
+              properties:
+                longitude:
+                  type: number
+                  minimum: -180
+                  maximum: 180
+                latitude:
+                  type: number
+                  minimum: -90
+                  maximum: 90
+                coordinateSystem:
+                  type: string
+                  enum:
+                    - WGS84
+                    - GCJ02
+                    - BD09
+                    - unknown
+        status:
+          type: string
+          enum:
+            - active
+            - renovating
+            - closed
+            - planned
+            - unknown
+        extensions:
+          type: object
+          additionalProperties: true
+    SourceEvidenceWrite:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - url
+        - collectedAt
+        - fields
+      properties:
+        name:
+          type: string
+          minLength: 1
+        url:
+          type: string
+          format: uri
+        collectedAt:
+          type: string
+          format: date-time
+        dataAsOf:
+          type:
+            - string
+            - "null"
+          format: date
+        fields:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+    MutationProvenance:
+      type: object
+      additionalProperties: false
+      required:
+        - reviewStatus
+        - sources
+      properties:
+        reviewStatus:
+          const: pending
+        sources:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/SourceEvidenceWrite"
+    HospitalCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - canonicalName
+        - region
+        - provenance
+      properties:
+        canonicalName:
+          type: string
+          minLength: 1
+          maxLength: 200
+        institutionCode:
+          type:
+            - string
+            - "null"
+        registrationNumber:
+          type:
+            - string
+            - "null"
+        region:
+          $ref: "#/components/schemas/Region"
+        grade:
+          oneOf:
+            - $ref: "#/components/schemas/Grade"
+            - type: "null"
+        status:
+          type: string
+          default: unknown
+          enum:
+            - active
+            - merged
+            - closed
+            - planned
+            - unknown
+        aliases:
+          type: array
+          default: []
+          items:
+            $ref: "#/components/schemas/Alias"
+        campuses:
+          type: array
+          default: []
+          items:
+            $ref: "#/components/schemas/CampusWrite"
+        channels:
+          type: array
+          default: []
+          items:
+            $ref: "#/components/schemas/Channel"
+        extensions:
+          type: object
+          default: {}
+          additionalProperties: true
+        provenance:
+          $ref: "#/components/schemas/MutationProvenance"
+    HospitalPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 2
+      required:
+        - provenance
+      properties:
+        canonicalName:
+          type: string
+          minLength: 1
+          maxLength: 200
+        institutionCode:
+          type:
+            - string
+            - "null"
+        registrationNumber:
+          type:
+            - string
+            - "null"
+        region:
+          $ref: "#/components/schemas/Region"
+        grade:
+          oneOf:
+            - $ref: "#/components/schemas/Grade"
+            - type: "null"
+        status:
+          type: string
+          enum:
+            - active
+            - merged
+            - closed
+            - planned
+            - unknown
+        aliases:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alias"
+        campuses:
+          type: array
+          items:
+            $ref: "#/components/schemas/CampusWrite"
+        channels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Channel"
+        extensions:
+          type: object
+          additionalProperties: true
+        provenance:
+          $ref: "#/components/schemas/MutationProvenance"
+    ServiceApiKeyCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        expiresAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    ServiceApiKey:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - keyPrefix
+        - scopes
+        - status
+        - expiresAt
+        - lastUsedAt
+        - createdBy
+        - createdAt
+        - revokedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        keyPrefix:
+          type: string
+          description: Non-secret prefix for identifying the key.
+        scopes:
+          type: array
+          items:
+            type: string
+            enum:
+              - hospitals:read
+        status:
+          type: string
+          enum:
+            - active
+            - expired
+            - revoked
+        expiresAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        lastUsedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    ServiceApiKeyCreated:
+      type: object
+      additionalProperties: false
+      required:
+        - key
+        - apiKey
+      properties:
+        key:
+          $ref: "#/components/schemas/ServiceApiKey"
+        apiKey:
+          type: string
+          description: Plaintext API key. This value is returned only once.
+    AdminHospital:
+      type: object
+      additionalProperties: false
+      required:
+        - hospital
+        - recordVersion
+        - deletedAt
+      properties:
+        hospital:
+          $ref: "#/components/schemas/Hospital"
+        recordVersion:
+          type: integer
+          minimum: 1
+        deletedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    AdminHospitalSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - hospital
+        - recordVersion
+        - deletedAt
+      properties:
+        hospital:
+          $ref: "#/components/schemas/HospitalSummary"
+        recordVersion:
+          type: integer
+          minimum: 1
+        deletedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    AdminHospitalPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - page
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminHospitalSummary"
+        page:
+          type: object
+          additionalProperties: false
+          required:
+            - limit
+            - nextCursor
+          properties:
+            limit:
+              type: integer
+            nextCursor:
+              type:
+                - string
+                - "null"
+    FieldError:
+      type: object
+      additionalProperties: false
+      required:
+        - field
+        - code
+        - message
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - title
+        - status
+        - code
+        - requestId
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        code:
+          type: string
+        requestId:
+          type: string
+        fieldErrors:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldError"

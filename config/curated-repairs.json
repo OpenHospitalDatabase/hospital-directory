@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "deduplications": [
+    {
+      "canonical_name": "中国医学科学院肿瘤医院",
+      "registration_number": "003907110105111111",
+      "reason": "A trailing duplicate contains only the same registration number and canonical name; the retained Beijing record has official source evidence and complete region details."
+    }
+  ]
+}

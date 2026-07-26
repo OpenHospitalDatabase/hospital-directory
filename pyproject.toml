@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ohdb-hospital-directory"
+version = "0.1.0"
+description = "Data quality and release tooling for the OpenHospitalDatabase hospital directory."
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.116,<1",
+  "jsonschema[format]>=4.21,<5",
+  "openpyxl>=3.1,<4",
+  "psycopg[binary]>=3.2,<4",
+  "uvicorn[standard]>=0.35,<1"
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx>=0.28,<1",
+  "openapi-spec-validator>=0.7,<1",
+  "pglast>=8,<9",
+  "PyYAML>=6,<7"
+]
+
+[project.scripts]
+ohdb-audit-curated = "ohdb_hospital_directory.audit:main"
+ohdb-build-official-sample = "ohdb_hospital_directory.sample:main"
+ohdb-build-postgres-seed = "ohdb_hospital_directory.postgres_seed:main"
+ohdb-repair-curated = "ohdb_hospital_directory.repair:main"
+ohdb-api = "ohdb_hospital_directory.api.main:run"
+
+[tool.setuptools.packages.find]
+where = ["src"]

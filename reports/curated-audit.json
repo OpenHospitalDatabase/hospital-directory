@@ -1,0 +1,174 @@
+{
+  "report_version": "1.0.0",
+  "source_file": "2026 全国三甲医院清单-最终清洗版.xlsx",
+  "source_sha256": "feb619df3bc2615b7e05a5e15e0ec60d217d3bf004aa3e070f1f237bfa7147b0",
+  "sheet": "最终清洗名单",
+  "issues": [
+    {
+      "severity": "warning",
+      "code": "low_field_coverage",
+      "message": "Field 登记号 coverage is below the current quality target.",
+      "field": "登记号",
+      "rate": 0.03,
+      "target": 0.5
+    },
+    {
+      "severity": "warning",
+      "code": "low_field_coverage",
+      "message": "Field 审批机构 coverage is below the current quality target.",
+      "field": "审批机构",
+      "rate": 0.0275,
+      "target": 0.5
+    },
+    {
+      "severity": "warning",
+      "code": "low_field_coverage",
+      "message": "Field 区县 coverage is below the current quality target.",
+      "field": "区县",
+      "rate": 0.4205,
+      "target": 0.8
+    },
+    {
+      "severity": "warning",
+      "code": "low_field_coverage",
+      "message": "Field 详细地址 coverage is below the current quality target.",
+      "field": "详细地址",
+      "rate": 0.0269,
+      "target": 0.5
+    },
+    {
+      "severity": "warning",
+      "code": "low_source_evidence_coverage",
+      "message": "Too few rows contain field-level source evidence comments.",
+      "rate": 0.0269,
+      "target": 0.9
+    }
+  ],
+  "headers": [
+    "登记号",
+    "审批机构",
+    "标准名称",
+    "别名或旧称",
+    "院区分院信息",
+    "省份",
+    "城市",
+    "区县",
+    "详细地址",
+    "诊疗科目",
+    "官网"
+  ],
+  "record_count": 1598,
+  "field_stats": {
+    "登记号": {
+      "nonempty": 48,
+      "total": 1598,
+      "rate": 0.03,
+      "comment_count": 43
+    },
+    "审批机构": {
+      "nonempty": 44,
+      "total": 1598,
+      "rate": 0.0275,
+      "comment_count": 43
+    },
+    "标准名称": {
+      "nonempty": 1598,
+      "total": 1598,
+      "rate": 1.0,
+      "comment_count": 0
+    },
+    "别名或旧称": {
+      "nonempty": 215,
+      "total": 1598,
+      "rate": 0.1345,
+      "comment_count": 0
+    },
+    "院区分院信息": {
+      "nonempty": 68,
+      "total": 1598,
+      "rate": 0.0426,
+      "comment_count": 0
+    },
+    "省份": {
+      "nonempty": 1598,
+      "total": 1598,
+      "rate": 1.0,
+      "comment_count": 0
+    },
+    "城市": {
+      "nonempty": 1598,
+      "total": 1598,
+      "rate": 1.0,
+      "comment_count": 0
+    },
+    "区县": {
+      "nonempty": 672,
+      "total": 1598,
+      "rate": 0.4205,
+      "comment_count": 0
+    },
+    "详细地址": {
+      "nonempty": 43,
+      "total": 1598,
+      "rate": 0.0269,
+      "comment_count": 43
+    },
+    "诊疗科目": {
+      "nonempty": 43,
+      "total": 1598,
+      "rate": 0.0269,
+      "comment_count": 43
+    },
+    "官网": {
+      "nonempty": 1279,
+      "total": 1598,
+      "rate": 0.8004,
+      "comment_count": 0
+    }
+  },
+  "source_evidence": {
+    "rows_with_cell_comments": 43,
+    "total": 1598,
+    "rate": 0.0269
+  },
+  "formula_count": 0,
+  "excel_error_count": 0,
+  "province_counts": {
+    "上海市": 48,
+    "云南省": 30,
+    "内蒙古自治区": 26,
+    "北京市": 75,
+    "吉林省": 29,
+    "四川省": 63,
+    "天津市": 42,
+    "宁夏回族自治区": 9,
+    "安徽省": 45,
+    "山东省": 93,
+    "山西省": 52,
+    "广东省": 171,
+    "广西壮族自治区": 52,
+    "新疆维吾尔自治区": 22,
+    "江苏省": 89,
+    "江西省": 42,
+    "河北省": 67,
+    "河南省": 70,
+    "浙江省": 74,
+    "海南省": 11,
+    "湖北省": 70,
+    "湖南省": 53,
+    "甘肃省": 35,
+    "福建省": 49,
+    "西藏自治区": 2,
+    "贵州省": 37,
+    "辽宁省": 81,
+    "重庆市": 28,
+    "陕西省": 49,
+    "青海省": 12,
+    "黑龙江省": 72
+  },
+  "issue_counts": {
+    "error": 0,
+    "warning": 5
+  },
+  "status": "pass_with_warnings"
+}

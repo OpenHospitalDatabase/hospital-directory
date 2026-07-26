@@ -1,0 +1,52 @@
+{
+  "reportVersion": "1.0.0",
+  "status": "pass",
+  "verifiedAt": "2026-07-26T05:01:07.373446Z",
+  "target": "isolated development database; connection details redacted",
+  "serverVersion": "18.4",
+  "schema": {
+    "migrations": [
+      "schema/postgresql/001_core.sql",
+      "schema/postgresql/002_admin_mutations.sql"
+    ],
+    "extensions": [
+      "pg_trgm",
+      "pgcrypto"
+    ]
+  },
+  "seed": {
+    "records": 30,
+    "aliases": 18,
+    "campuses": 0,
+    "channels": 27,
+    "dataSources": 1,
+    "sourceSnapshots": 30,
+    "sourceRecords": 30,
+    "sourceClaims": 180,
+    "captureKind": "derived_evidence"
+  },
+  "checks": {
+    "migrationExecuted": true,
+    "adminMutationMigrationExecuted": true,
+    "seedExecuted": true,
+    "acceptanceExecuted": true,
+    "idempotentRerunPassed": true,
+    "registrationNumbersUnique": true,
+    "canonicalNameSearchPassed": true,
+    "aliasSearchPassed": true,
+    "regionFilterPassed": true,
+    "provenanceCoveragePassed": true,
+    "recordVersionInitialized": true,
+    "softDeleteStateValid": true,
+    "optimisticUpdatePassed": true,
+    "staleWriteRejected": true,
+    "transactionalSoftDeletePassed": true,
+    "mutationAuditPassed": true,
+    "mutationAcceptanceRolledBack": true
+  },
+  "limitations": [
+    "The current sample contains no campus records.",
+    "The current sample covers one Beijing authority source and does not exercise multi-source conflicts.",
+    "This validates the development model and queries, not public redistribution rights."
+  ]
+}

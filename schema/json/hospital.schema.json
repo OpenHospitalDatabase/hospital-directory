@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ohdb:schema:hospital:0.1.0",
+  "title": "OHDB Hospital",
+  "description": "OpenHospitalDatabase hospital directory exchange model.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "canonicalName",
+    "countryCode",
+    "status",
+    "schemaVersion",
+    "extensions",
+    "provenance"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "canonicalName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "institutionCode": {
+      "type": ["string", "null"]
+    },
+    "registrationNumber": {
+      "type": ["string", "null"]
+    },
+    "countryCode": {
+      "const": "CN"
+    },
+    "region": {
+      "$ref": "#/$defs/region"
+    },
+    "grade": {
+      "$ref": "#/$defs/grade"
+    },
+    "status": {
+      "enum": ["active", "merged", "closed", "planned", "unknown"]
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/alias"
+      }
+    },
+    "campuses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/campus"
+      }
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/channel"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Versioned optional fields that have not been promoted to stable properties.",
+      "additionalProperties": true
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "schemaVersion": {
+      "const": "0.1.0"
+    },
+    "lastVerifiedAt": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provinceCode": {
+          "type": ["string", "null"]
+        },
+        "provinceName": {
+          "type": ["string", "null"]
+        },
+        "cityCode": {
+          "type": ["string", "null"]
+        },
+        "cityName": {
+          "type": ["string", "null"]
+        },
+        "districtCode": {
+          "type": ["string", "null"]
+        },
+        "districtName": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "grade": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "type": ["string", "null"]
+        },
+        "class": {
+          "type": ["string", "null"]
+        },
+        "label": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "alias": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": ["short_name", "former_name", "common_name", "english_name", "alias"]
+        }
+      }
+    },
+    "campus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "isMain", "status", "extensions"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "isMain": {
+          "type": "boolean"
+        },
+        "region": {
+          "$ref": "#/$defs/region"
+        },
+        "address": {
+          "type": ["string", "null"]
+        },
+        "location": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["longitude", "latitude", "coordinateSystem"],
+          "properties": {
+            "longitude": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "latitude": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "coordinateSystem": {
+              "enum": ["WGS84", "GCJ02", "BD09", "unknown"]
+            }
+          }
+        },
+        "status": {
+          "enum": ["active", "renovating", "closed", "planned", "unknown"]
+        },
+        "extensions": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "value", "official", "status"],
+      "properties": {
+        "type": {
+          "enum": [
+            "official_website",
+            "phone",
+            "email",
+            "wechat",
+            "mini_program",
+            "app",
+            "appointment",
+            "internet_hospital",
+            "other"
+          ]
+        },
+        "label": {
+          "type": ["string", "null"]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "official": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": ["verified", "suspected", "inactive", "unknown"]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewStatus", "sources"],
+      "properties": {
+        "reviewStatus": {
+          "enum": ["pending", "accepted", "rejected", "conflicted", "stale"]
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sourceEvidence"
+          }
+        }
+      }
+    },
+    "sourceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url", "fields"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "collectedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "dataAsOf": {
+          "type": ["string", "null"],
+          "format": "date"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

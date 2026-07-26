@@ -1,0 +1,18 @@
+{
+  "manifestVersion": "1.0.0",
+  "schemaVersion": "0.1.0",
+  "records": 30,
+  "dataSources": 1,
+  "sourceSnapshots": 30,
+  "sourceRecords": 30,
+  "sourceClaims": 180,
+  "aliases": 18,
+  "campuses": 0,
+  "channels": 27,
+  "captureKind": "derived_evidence",
+  "idempotency": "Stable UUIDs and natural-key upserts; rerunning updates the same sample facts without duplicating them.",
+  "inputFile": "beijing-official-30.jsonl",
+  "inputSha256": "76a19249bab8f2e7079e1ebde84aa5a63ab0c287fb7098925d59736928649ca1",
+  "outputFile": "beijing-official-30.postgresql.sql",
+  "outputSha256": "d629e078775f21413873d9553408ff5bf6298ada74b83f7db909c94e094b33e3"
+}
